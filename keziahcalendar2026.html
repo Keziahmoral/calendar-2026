@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calendar 2026</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6fb;
+    color: #1f2937;
+}
+
+.container {
+    max-width: 1200px;
+}
+
+h1 {
+    text-align: center;
+    margin: 25px 0;
+    font-weight: 700;
+    color: #111827;
+}
+
+
+.clock-box {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.clock {
+    width: 200px;
+    height: 200px;
+    border: 4px solid #c7d2fe;
+    border-radius: 50%;
+    margin: auto;
+    position: relative;
+    background: #ffffff;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.number {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+}
+
+.number span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom;
+    transform: translateX(-50%);
+}
+
+.hour { height: 45px; width: 4px; background: #111827; }
+.minute { height: 65px; width: 3px; background: #374151; }
+.second { height: 75px; width: 2px; background: #ef4444; }
+
+.center {
+    width: 10px;
+    height: 10px;
+    background: #111827;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.digital {
+    margin-top: 10px;
+    font-weight: 600;
+    color: #6366f1;
+    font-size: 16px;
+}
+
+
+.month-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+    border: 1px solid #eef2f7;
+    transition: 0.25s ease;
+}
+
+.month-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.10);
+}
+
+.month-title {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: white;
+    background: #6366f1;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+
+.table {
+    width: 100%;
+    table-layout: fixed;
+    text-align: center;
+    overflow: hidden;
+}
+
+th {
+    background: #e0e7ff !important;
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+td {
+    height: 45px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    transition: 0.2s;
+}
+
+td:hover {
+    background: #eef2ff;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>My Calendar 2026</h1>
+
+<div class="clock-box">
+    <div class="clock" id="clock">
+        <div class="hand hour" id="hour"></div>
+        <div class="hand minute" id="minute"></div>
+        <div class="hand second" id="second"></div>
+        <div class="center"></div>
+    </div>
+    <div id="digital" class="digital"></div>
+</div>
+
+<div class="row g-4" id="calendar"></div>
+
+</div>
+
+<script>
+
+
+const clock = document.getElementById("clock");
+
+for(let i=1;i<=12;i++){
+    let num=document.createElement("div");
+    num.className="number";
+
+    let span=document.createElement("span");
+    span.innerText=i;
+
+    let angle=i*30;
+    num.style.transform=`rotate(${angle}deg)`;
+    span.style.transform=`rotate(-${angle}deg)`;
+
+    num.appendChild(span);
+    clock.appendChild(num);
+}
+
+
+function updateClock(){
+    const now=new Date();
+    const ph=new Date(now.toLocaleString("en-US",{timeZone:"Asia/Manila"}));
+
+    let s=ph.getSeconds();
+    let m=ph.getMinutes();
+    let h=ph.getHours();
+
+    document.getElementById("second").style.transform=`translateX(-50%) rotate(${s*6}deg)`;
+    document.getElementById("minute").style.transform=`translateX(-50%) rotate(${m*6}deg)`;
+    document.getElementById("hour").style.transform=`translateX(-50%) rotate(${h*30+m*0.5}deg)`;
+
+    document.getElementById("digital").innerText=ph.toLocaleTimeString();
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+
+const months = [
+"January","February","March","April","May","June",
+"July","August","September","October","November","December"
+];
+
+function generateCalendar(year){
+    const container=document.getElementById("calendar");
+
+    months.forEach((month,index)=>{
+
+        let firstDay=new Date(year,index,1).getDay();
+        let days=new Date(year,index+1,0).getDate();
+
+        let col=document.createElement("div");
+        col.className="col-lg-4 col-md-6 col-sm-12";
+
+        let html=`
+        <div class="month-card">
+            <div class="month-title">${month}</div>
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>Sun</th><th>Mon</th><th>Tue</th>
+                        <th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        let date=1;
+
+        for(let i=0;i<6;i++){
+            html+="<tr>";
+
+            for(let j=0;j<7;j++){
+                if(i===0 && j<firstDay){
+                    html+="<td></td>";
+                } else if(date>days){
+                    html+="<td></td>";
+                } else {
+                    html+=`<td>${date}</td>`;
+                    date++;
+                }
+            }
+
+            html+="</tr>";
+        }
+
+        html+="</tbody></table></div>";
+
+        col.innerHTML=html;
+        container.appendChild(col);
+    });
+}
+
+generateCalendar(2026);
+
+</script>
+
+</body>
+</html>
